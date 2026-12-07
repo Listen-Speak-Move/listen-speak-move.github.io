@@ -125,7 +125,10 @@
     const sound = box.querySelector(".sound"), seek = box.querySelector(".seek");
     const roleBtns = [...box.querySelectorAll("[data-role]")];
     const stopBtns = [...box.querySelectorAll("[data-panel]")];
-    let panel = +box.dataset.start, role = "speaking", raf = 0, pendingTime = 0, pendingFraction = null;
+    const exampleBtns = [...box.querySelectorAll("[data-example]")];
+    // Each role may list several clips; they share one layout.
+    const sources = { speaking: box.dataset.speaking.trim().split(/\s+/), listening: box.dataset.listening.trim().split(/\s+/) };
+    let panel = +box.dataset.start, role = "speaking", example = 0, raf = 0, pendingTime = 0, pendingFraction = null;
     const poster = new Image();
     poster.src = video.poster;
 
@@ -197,25 +200,43 @@
       const roleName = role === "speaking" ? "Speaking" : "Listening";
       if (chip) chip.textContent = `${roleName} · ${pick ? label : `s = ${label}`}`;
       canvases.forEach((c) => c.setAttribute("aria-label", `${roleName}: ${c.dataset.fixed === "0" ? "recorded motion" : pick ? label : `activity s = ${label}`}, enlarged`));
-      video.setAttribute("aria-label", `${roleName}: ${pick ? "recorded motion and four methods from a seated start" : "all five activity levels"}`);
+      const clip = sources[role].length > 1 ? `, clip ${example + 1} of ${sources[role].length}` : "";
+      video.setAttribute("aria-label", `${roleName}: ${pick ? "recorded motion and four methods from a seated start" : "all five activity levels"}${clip}`);
+    }
+    function showSource() {
+      const playing = !video.paused;
+      pendingTime = video.readyState ? video.currentTime : pendingTime;
+      if (playing) pause(video);
+      video.src = sources[role][example];
+      video.poster = video.src.replace(/\.mp4$/, ".jpg");
+      poster.src = video.poster;
+      // No load() on a paused change: the new poster is sufficient until play.
+      if (playing) video.play().catch(() => {});
+    }
+    function updateExamples() {
+      exampleBtns.forEach((b) => {
+        b.hidden = +b.dataset.example >= sources[role].length;
+        b.setAttribute("aria-pressed", String(+b.dataset.example === example));
+      });
     }
     function setRole(r) {
       if (r === role) return;
       role = r;
+      example = Math.min(example, sources[r].length - 1);
       box.classList.toggle("listening", r === "listening");
       box.classList.toggle("speaking", r === "speaking");
       roleBtns.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.role === r)));
-      updateChip();
-      const playing = !video.paused;
-      pendingTime = video.readyState ? video.currentTime : pendingTime;
-      if (playing) pause(video);
-      video.src = box.dataset[r];
-      video.poster = video.src.replace(/\.mp4$/, ".jpg");
-      poster.src = video.poster;
-      // No load() on a paused role change: the new poster is sufficient until play.
-      if (playing) video.play().catch(() => {});
+      updateExamples(); updateChip(); showSource();
+    }
+    function setExample(k) {
+      if (k === example) return;
+      example = k;
+      updateExamples(); updateChip(); showSource();
     }
     roleBtns.forEach((b) => b.addEventListener("click", () => setRole(b.dataset.role)));
+    exampleBtns.forEach((b) => b.addEventListener("click", () => setExample(+b.dataset.example)));
+    exampleBtns[0]?.parentElement.removeAttribute("hidden");
+    updateExamples();
     stopBtns.forEach((b) => b.addEventListener("click", () => setPanel(+b.dataset.panel)));
     box.querySelector(".strip-content").addEventListener("click", (e) => {
       const r = e.currentTarget.getBoundingClientRect();
@@ -225,6 +246,59 @@
     box.classList.add("speaking", "enhanced");
     video.removeAttribute("controls"); // Enhanced play, sound and seek controls replace the native bar.
     setPanel(panel);
+  });
+
+  // Figures from the paper: tabs when scripts run, all figures stacked without them.
+  document.querySelectorAll("[data-figtabs]").forEach((box) => {
+    const nav = box.querySelector(".figtabs-nav");
+    const tabs = [...nav.querySelectorAll("[data-tab]")];
+    const panels = tabs.map((t) => document.getElementById(t.dataset.tab));
+    nav.setAttribute("role", "tablist");
+    nav.setAttribute("aria-label", "Figures from the paper");
+    tabs.forEach((t, k) => {
+      t.id = `${t.dataset.tab}-tab`;
+      t.setAttribute("role", "tab");
+      t.setAttribute("aria-controls", t.dataset.tab);
+      panels[k].setAttribute("role", "tabpanel");
+      panels[k].setAttribute("aria-labelledby", t.id);
+    });
+    function select(k, focus) {
+      tabs.forEach((t, i) => {
+        t.setAttribute("aria-selected", String(i === k));
+        t.tabIndex = i === k ? 0 : -1;
+        panels[i].hidden = i !== k;
+      });
+      if (focus) tabs[k].focus();
+    }
+    tabs.forEach((t, k) => {
+      t.addEventListener("click", () => select(k));
+      t.addEventListener("keydown", (e) => {
+        const next = { ArrowRight: k + 1, ArrowLeft: k - 1, Home: 0, End: tabs.length - 1 }[e.key];
+        if (next === undefined) return;
+        e.preventDefault();
+        select((next + tabs.length) % tabs.length, true);
+      });
+    });
+    nav.hidden = false;
+    box.classList.add("enhanced");
+    select(0);
+  });
+
+  // Clip selectors on plain players: same layout, another recording.
+  document.querySelectorAll("[data-clips]").forEach((box) => {
+    const video = box.querySelector("video");
+    const buttons = [...box.querySelectorAll("[data-clip]")];
+    buttons.forEach((b) => b.addEventListener("click", () => {
+      if (video.getAttribute("src") === b.dataset.clip) return;
+      const playing = !video.paused;
+      if (playing) pause(video);
+      video.src = b.dataset.clip;
+      video.poster = b.dataset.clip.replace(/\.mp4$/, ".jpg");
+      buttons.forEach((o) => o.setAttribute("aria-pressed", String(o === b)));
+      video.setAttribute("aria-label", `${video.getAttribute("aria-label").replace(/, clip \d+$/, "")}, clip ${buttons.indexOf(b) + 1}`);
+      if (playing) video.play().catch(() => {});
+    }));
+    buttons[0].parentElement.hidden = false;
   });
 
   // Copy BibTeX.

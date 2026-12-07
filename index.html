@@ -78,6 +78,11 @@
     </details>
   </section>
 
+  <figure class="wide paper-fig">
+    <a href="static/images/teaser.jpg"><img src="static/images/teaser.jpg" width="2400" height="697" loading="lazy" alt="Four panels: one body speaking and one listening; low and high activity on the same speech; a robot and an avatar stepping back on request; the same motion on an avatar and on a real AgiBot A2" /></a>
+    <figcaption><span class="fig-no">Fig. 1</span> (a) Both participants of a held-out conversation over the same 4&nbsp;s (poses left to right, darker is later); the listener's model attends to the speaker's microphone track, routed by role. (b) The activity level <i>s</i> changes how much the body moves on the same speech. (c) Spoken instructions guide the agent's motion through the voice model. (d) The same 1.2&nbsp;s of generated motion on the avatar (top) and executed by a real AgiBot A2 (bottom).</figcaption>
+  </figure>
+
   <section id="method">
     <h2><span class="n">1</span>How it works</h2>
     <figure class="wide"><a href="static/images/overview.png"><img src="static/images/overview.png" alt="LISMO architecture: a frozen voice model and four motion experts" loading="lazy" /></a></figure>
@@ -113,6 +118,25 @@
       <noscript><p><a href="static/videos/five_levels_listening.mp4">Play the listening comparison</a></p></noscript>
     </div>
     <p class="prose cap">One held-out BEAT2 utterance, given to LISMO as its own speech or as the partner's. Every panel starts from the same pose with the same noise; only <i>s</i> changes. At the same <i>s</i>, a speaker still moves its upper body 1.25&ndash;2.06&times; as much as a listener, and given a person's measured level, the generated activity follows it (R<sup>2</sup> 0.51&ndash;0.78). Clips start muted; the speaker button turns on the speech.</p>
+
+    <p class="prose takeaway later">Why a dial: speech alone predicts little of how much a person moves. Given the level, LISMO follows it.</p>
+    <div class="figtabs" data-figtabs>
+      <div class="figtabs-nav seg" hidden>
+        <button type="button" data-tab="fig-control">Speech vs. activity</button><button type="button" data-tab="fig-levels">Activity at every <i>s</i></button><button type="button" data-tab="fig-rows">Five levels</button>
+      </div>
+      <figure class="paper-fig" id="fig-control">
+        <a href="static/images/fig_control.png"><img src="static/images/fig_control.png" width="2063" height="486" loading="lazy" alt="Scatter plots of real against generated activity per episode, with and without activity input, and motion speed against the requested level" /></a>
+        <figcaption><span class="fig-no">Fig. 3</span> <b>Speech predicts little of how much a person moves.</b> (a) Real upper-body activity while speaking varies widely at every loudness (<i>R</i><sup>2</sup> from loudness, pitch, and tempo). (b&ndash;e) Real vs. generated activity per episode on the same audio, without activity input and with ground-truth activity (prediction <i>R</i><sup>2</sup>; <i>n</i>: episodes). (f) Motion speed relative to <i>s</i> = 0.5 (median, interquartile range).</figcaption>
+      </figure>
+      <figure class="paper-fig" id="fig-levels">
+        <a href="static/images/fig_activity_levels.png"><img src="static/images/fig_activity_levels.png" width="2070" height="1080" loading="lazy" alt="Box plots of generated activity at each requested level against the range of real activity, for four regions, speaking and listening" /></a>
+        <figcaption><span class="fig-no">Fig. 6</span> <b>Generated vs. real activity of 4&nbsp;s cells</b>, speaking (top) and listening (bottom). Boxes: LISMO at each <i>s</i> on the same speech (80 windows, two seeds; box 25th&ndash;75th, whiskers 10th&ndash;90th percentile, bar median). Gray: real training cells of one role, grouped by their episode's label in bins of 0.1 (episodes weighted equally; bins with at least 20 episodes).</figcaption>
+      </figure>
+      <figure class="paper-fig" id="fig-rows">
+        <a href="static/images/fig_five_levels.jpg"><img src="static/images/fig_five_levels.jpg" width="2063" height="576" loading="lazy" alt="Poses over four seconds at five activity levels, speaking above and listening below" /></a>
+        <figcaption><span class="fig-no">Fig. 4</span> <b>Speaking and listening at five activity levels.</b> Each row: one held-out utterance, spoken (top) or heard (bottom), from one starting pose with the same noise at every <i>s</i>; poses over 4&nbsp;s, darker is later; numbers: mean wrist speed.</figcaption>
+      </figure>
+    </div>
   </section>
 
   <section id="conversation">
@@ -121,6 +145,19 @@
     <figure class="wide">
       <video src="static/videos/conversation_embody3d.mp4" poster="static/videos/conversation_embody3d.jpg" muted loop playsinline controls preload="none" data-demo aria-label="Two generated people in a conversation"></video>
       <figcaption>A held-out Embody3D conversation; both people are generated by LISMO (<i>s</i> = 0.5). <b class="spk">Blue</b> while speaking, <b class="lst">orange</b> while listening.</figcaption>
+    </figure>
+
+    <figure class="wide clips" data-clips>
+      <div class="clipbar">
+        <span class="clipbar-title">The same words, spoken or heard</span>
+        <div class="seg" role="group" aria-label="Utterance" hidden>
+          <button type="button" data-clip="static/videos/same_words_1.mp4" aria-pressed="true">Clip 1</button><button type="button" data-clip="static/videos/same_words_2.mp4" aria-pressed="false">2</button>
+        </div>
+      </div>
+      <div class="labels two"><span><b class="spk">Speaking</b> &middot; <i>s</i> = 0.8</span><span><b class="lst">Listening</b> &middot; <i>s</i> = 0.2</span></div>
+      <video src="static/videos/same_words_1.mp4" poster="static/videos/same_words_1.jpg" muted loop playsinline controls preload="none" data-demo aria-label="One utterance, spoken by LISMO on the left and heard on the right"></video>
+      <noscript><p class="cap">Another utterance: <a href="static/videos/same_words_2.mp4">clip 2</a>.</p></noscript>
+      <figcaption>Held-out BEAT2 utterances, ranked from the speech alone (how much of it is voiced, how much its loudness varies) before any motion was generated; two of the top three are shown. Left, LISMO says them; right, it hears them from a partner. Both start from the same pose with the same noise; the role and the level both change between the two.</figcaption>
     </figure>
   </section>
 
@@ -138,7 +175,7 @@
     <h2><span class="n">5</span>Starting from where the body is</h2>
     <p class="prose takeaway">LISMO continues from the pose the body is in; the released baselines start from their default posture. Compare any method with the recording.</p>
     <div class="viewer" data-viewer="compare" data-panels="5" data-start="1"
-         data-speaking="static/videos/start_pose_speaking.mp4" data-listening="static/videos/start_pose_listening_2.mp4">
+         data-speaking="static/videos/start_pose_speaking.mp4" data-listening="static/videos/start_pose_listening_1.mp4">
       <div class="controls">
         <div class="seg role" role="group" aria-label="Role">
           <button type="button" data-role="speaking" aria-pressed="true">Speaking</button>
@@ -160,9 +197,14 @@
         <span class="hi" aria-hidden="true"></span>
         </div>
       </div>
-      <noscript><p><a href="static/videos/start_pose_listening_2.mp4">Play the listening comparison</a></p></noscript>
+      <noscript><p><a href="static/videos/start_pose_listening_1.mp4">Play the listening comparison</a></p></noscript>
     </div>
-    <p class="prose cap">Over a third of the held-out spans with lower-body motion start seated. Strip, left to right: recorded, LISMO, MIBURI, Audio2Photoreal, ConvoFusion. ConvoFusion and Audio2Photoreal output joint positions and are shown by their bone directions.</p>
+    <p class="prose cap">Over a third of the held-out spans with lower-body motion start seated. Both clips passed fixed rules on the recording and LISMO's output and were then picked by how LISMO moves; the baselines played no part in the choice. Face and hands are held neutral to compare posture. Strip, left to right: recorded, LISMO, MIBURI, Audio2Photoreal, ConvoFusion. ConvoFusion and Audio2Photoreal output joint positions and are shown by their bone directions.</p>
+
+    <figure class="wide paper-fig">
+      <a href="static/images/fig_start_pose.jpg"><img src="static/images/fig_start_pose.jpg" width="2148" height="293" loading="lazy" alt="A seated start at 0, 1, 2 and 4 seconds for the recording, LISMO and three baselines" /></a>
+      <figcaption><span class="fig-no">Fig. 5</span> <b>Continuing from the current pose.</b> A held-out span that starts seated, at 0, 1, 2, and 4&nbsp;s. LISMO continues from the recorded body; the baselines start from their own default posture.</figcaption>
+    </figure>
 
     <div class="prose">
       <div class="scroll">
