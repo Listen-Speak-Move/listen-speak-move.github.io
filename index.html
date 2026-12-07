@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>LISMO: Listen, Speak, and Move</title>
+<meta name="description" content="LISMO gives a frozen voice language model a controllable whole body, for avatars and humanoid robots." />
+<link rel="icon" href="static/images/favicon.svg" type="image/svg+xml" />
+<link rel="preload" href="static/fonts/schibsted-grotesk.woff" as="font" type="font/woff" crossorigin />
+<link rel="stylesheet" href="static/css/style.css" />
+</head>
+<body id="top">
+<a class="skip-link" href="#main">Skip to content</a>
+
+<div class="topbar">
+  <a class="mark" href="#top" aria-label="LISMO, back to top"><span class="dots" aria-hidden="true"><i></i><i></i></span><span class="word">LISMO</span></a>
+  <nav aria-label="Sections">
+    <a href="#video">Video</a><a href="#method">Method</a><a href="#dial">Results</a><a href="#robots">Robots</a><a href="#cite">Cite</a>
+  </nav>
+  <button class="autoplay" id="toggle-autoplay" type="button" aria-pressed="true" hidden><span class="ap-icon" aria-hidden="true"></span><span class="ap-text">Auto-play</span></button>
+</div>
+
+<header class="masthead">
+  <div class="head">
+    <h1>Listen, Speak, and&nbsp;Move</h1>
+    <p class="subtitle">Controllable Whole-Body Conversational Interaction from Avatars to Humanoids</p>
+    <p class="authors">
+      <span>David D. Yuan<sup>1,2*</sup>,</span> <span>Juze Zhang<sup>1*</sup>,</span> <span>Heng Yu<sup>1*</sup>,</span>
+      <span>Ali Sartaz Khan<sup>1</sup>,</span> <span>Nihar Mudigonda<sup>1</sup>,</span> <span>Logan Wang<sup>1</sup>,</span>
+      <span>Yue Zhao<sup>1</sup>,</span> <span>Ehsan Adeli<sup>1</sup></span>
+    </p>
+    <div class="logos">
+      <span class="logo"><sup>1</sup><img src="static/images/stanford.png" alt="Stanford University" /></span>
+      <span class="logo"><sup>2</sup><img class="intbot" src="static/images/intbot.svg" alt="IntBot" /></span>
+      <span class="eq"><sup>*</sup>Equal contribution</span>
+    </div>
+    <div class="buttons">
+      <a class="btn" href="static/lismo.pdf"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h8l6 6v14H6zM14 2v6h6"/></svg>Paper</a>
+      <a class="btn" href="#video"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3zM10 9l5 3-5 3z"/></svg>Video</a>
+      <a class="btn" href="#cite"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5zM9 9h6M9 13h6"/></svg>BibTeX</a>
+    </div>
+  </div>
+  <div class="lanewrap" aria-hidden="true">
+    <span class="lane-key"><i class="k-spk"></i>agent</span>
+    <svg class="lanes" id="lanes" viewBox="0 0 1600 110" preserveAspectRatio="none"></svg>
+    <span class="lane-key"><i class="k-lst"></i>partner</span>
+  </div>
+</header>
+
+<main id="main" tabindex="-1">
+  <section id="video" class="hero">
+    <video src="static/videos/lismo_video.mp4" poster="static/videos/lismo_video.jpg" controls playsinline preload="none" aria-label="LISMO submission video"></video>
+    <p class="cap">Submission video, with sound.</p>
+  </section>
+
+  <section class="prose">
+    <p class="lead">LISMO gives a voice language model a whole body: face, upper body, hands, and legs, while it speaks and while it listens, with a control for how much each part moves.</p>
+    <details class="abstract">
+      <summary>Abstract</summary>
+      <p>Speech language models now hold fluent spoken conversations, but speech alone does not determine how an embodied agent should move. Voice largely sets when to move, yet what kind of behavior to produce depends on whether the agent is speaking or listening, and how much to move varies between people. We present LISMO, which gives a frozen voice language model a controllable whole body, on avatars and humanoid robots alike. The agent's and its partner's speech are routed by role into the voice model, and four motion experts for the face, upper body, hands, and lower body attend to it through one-way shared attention; the voice model is unchanged, and instructions it processes reach the body without a separate text encoder. An annotation-free activity level, computed from motion, controls how much each region moves in each role.</p>
+      <p>Motion is generated in 4&nbsp;s chunks of block-causal latents with rectified flow and is never revised once emitted, as required for execution on a robot. On held-out conversations, LISMO more than halves the upper-body velocity Fr&eacute;chet distance of the closest of three released conversational models (6.0 vs. 14.0), is the only one whose speaking motion is synchronized with its own speech, and follows a person's activity level when given it (R<sup>2</sup> 0.51&ndash;0.78 vs. at most 0.28 without it). The same motion is retargeted to three humanoid robots and tracked on two, with its activity control preserved.</p>
+    </details>
+  </section>
+
+  <section id="method">
+    <h2><span class="n">1</span>How it works</h2>
+    <figure class="wide"><a href="static/images/overview.png"><img src="static/images/overview.png" alt="LISMO architecture: a frozen voice model and four motion experts" loading="lazy" /></a></figure>
+    <div class="ideas">
+      <div><h3>Speech in, by role</h3><p>The agent's own speech and its partner's are tokenized separately. The frozen voice model hears the agent's own speech while it speaks and the partner's while it listens.</p></div>
+      <div><h3>Four experts, one-way attention</h3><p>Face, upper body, hands, and lower body each have an expert that reads the voice model's keys and values at every layer. The voice model never reads the motion, so its replies are unchanged.</p></div>
+      <div><h3>One number per region</h3><p>An activity level <i>s</i>, computed from motion with no labels, sets how much each region moves in each role. Set one value, one per region, or measure it on a clip of a person.</p></div>
+      <div><h3>Never revised</h3><p>Motion comes in 4&nbsp;s chunks of block-causal latents with rectified flow. Emitted frames are final, and generation runs about 5&times; faster than playback.</p></div>
+    </div>
+  </section>
+
+  <section id="dial">
+    <h2><span class="n">2</span>Turn the dial</h2>
+    <p class="prose takeaway">One number per region sets how much it moves, in both roles. Pick a level and a role.</p>
+    <div class="viewer" data-viewer="dial" data-panels="5" data-start="2"
+         data-speaking="static/videos/five_levels_speaking.mp4" data-listening="static/videos/five_levels_listening.mp4">
+      <div class="controls">
+        <div class="seg role" role="group" aria-label="Role">
+          <button type="button" data-role="speaking" aria-pressed="true">Speaking</button>
+          <button type="button" data-role="listening" aria-pressed="false">Listening</button>
+        </div>
+        <div class="seg stops" role="group" aria-label="Activity level">
+          <button type="button" data-panel="0"><i>s</i> = 0.1</button><button type="button" data-panel="1">0.3</button><button type="button" data-panel="2">0.5</button><button type="button" data-panel="3">0.7</button><button type="button" data-panel="4">0.9</button>
+        </div>
+      </div>
+      <div class="stage one"><canvas width="384" height="700" aria-label="Selected activity level, enlarged"></canvas><span class="chip"></span><button type="button" class="pp" aria-label="Pause"></button><button type="button" class="sound" aria-label="Sound" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="cone" d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/><path class="on" d="M15.5 9.5a3.5 3.5 0 0 1 0 5M18 7a7 7 0 0 1 0 10"/><path class="off" d="M16 10l4 4M20 10l-4 4"/></svg></button><input class="seek" type="range" min="0" max="100" step="0.1" value="0" aria-label="Seek activity comparison" /></div>
+      <div class="strip">
+        <div class="strip-content">
+        <video src="static/videos/five_levels_speaking.mp4" poster="static/videos/five_levels_speaking.jpg" muted loop playsinline controls preload="none" data-demo aria-label="All five activity levels"></video>
+        <span class="hi" aria-hidden="true"></span>
+        </div>
+      </div>
+      <noscript><p><a href="static/videos/five_levels_listening.mp4">Play the listening comparison</a></p></noscript>
+    </div>
+    <p class="prose cap">One held-out BEAT2 utterance, given to LISMO as its own speech or as the partner's. Every panel starts from the same pose with the same noise; only <i>s</i> changes. At the same <i>s</i>, a speaker still moves its upper body 1.25&ndash;2.06&times; as much as a listener, and given a person's measured level, the generated activity follows it (R<sup>2</sup> 0.51&ndash;0.78). Clips start muted; the speaker button turns on the speech.</p>
+  </section>
+
+  <section id="conversation">
+    <h2><span class="n">3</span>Both sides of a conversation</h2>
+    <p class="prose takeaway">Each person is generated from their own speech and their partner's.</p>
+    <figure class="wide">
+      <video src="static/videos/conversation_embody3d.mp4" poster="static/videos/conversation_embody3d.jpg" muted loop playsinline controls preload="none" data-demo aria-label="Two generated people in a conversation"></video>
+      <figcaption>A held-out Embody3D conversation; both people are generated by LISMO (<i>s</i> = 0.5). <b class="spk">Blue</b> while speaking, <b class="lst">orange</b> while listening.</figcaption>
+    </figure>
+  </section>
+
+  <section id="region">
+    <h2><span class="n">4</span>One region at a time</h2>
+    <p class="prose takeaway">Each region has its own level; changing one leaves the others unchanged.</p>
+    <figure class="wide">
+      <div class="labels two"><span>upper body <i>s</i> = 0.1</span><span>upper body <i>s</i> = 0.9</span></div>
+      <video src="static/videos/upper_body_only.mp4" poster="static/videos/upper_body_only.jpg" muted loop playsinline controls preload="none" data-demo aria-label="Upper body at two activity levels"></video>
+      <figcaption>Face, hands and lower body stay at 0.5, and their motion is identical in the two panels.</figcaption>
+    </figure>
+  </section>
+
+  <section id="pose">
+    <h2><span class="n">5</span>Starting from where the body is</h2>
+    <p class="prose takeaway">LISMO continues from the pose the body is in; the released baselines start from their default posture. Compare any method with the recording.</p>
+    <div class="viewer" data-viewer="compare" data-panels="5" data-start="1"
+         data-speaking="static/videos/start_pose_speaking.mp4" data-listening="static/videos/start_pose_listening_2.mp4">
+      <div class="controls">
+        <div class="seg role" role="group" aria-label="Role">
+          <button type="button" data-role="speaking" aria-pressed="true">Speaking</button>
+          <button type="button" data-role="listening" aria-pressed="false">Listening</button>
+        </div>
+        <div class="seg stops" role="group" aria-label="Method">
+          <button type="button" data-panel="1">LISMO</button><button type="button" data-panel="2">MIBURI</button><button type="button" data-panel="3">Audio2Photoreal</button><button type="button" data-panel="4">ConvoFusion</button>
+        </div>
+      </div>
+      <div class="stage two">
+        <figure><canvas width="384" height="608" data-fixed="0" aria-label="Recorded motion, enlarged"></canvas><figcaption>Recorded</figcaption></figure>
+        <figure><canvas width="384" height="608" aria-label="Selected method, enlarged"></canvas><figcaption class="pick">LISMO</figcaption></figure>
+        <span class="chip"></span><button type="button" class="pp" aria-label="Pause"></button><button type="button" class="sound" aria-label="Sound" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="cone" d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/><path class="on" d="M15.5 9.5a3.5 3.5 0 0 1 0 5M18 7a7 7 0 0 1 0 10"/><path class="off" d="M16 10l4 4M20 10l-4 4"/></svg></button>
+        <input class="seek" type="range" min="0" max="100" step="0.1" value="0" aria-label="Seek posture comparison" />
+      </div>
+      <div class="strip">
+        <div class="strip-content">
+        <video src="static/videos/start_pose_speaking.mp4" poster="static/videos/start_pose_speaking.jpg" muted loop playsinline controls preload="none" data-demo aria-label="Recorded motion and four methods from a seated start"></video>
+        <span class="hi" aria-hidden="true"></span>
+        </div>
+      </div>
+      <noscript><p><a href="static/videos/start_pose_listening_2.mp4">Play the listening comparison</a></p></noscript>
+    </div>
+    <p class="prose cap">Over a third of the held-out spans with lower-body motion start seated. Strip, left to right: recorded, LISMO, MIBURI, Audio2Photoreal, ConvoFusion. ConvoFusion and Audio2Photoreal output joint positions and are shown by their bone directions.</p>
+
+    <div class="prose">
+      <div class="scroll">
+      <table>
+        <caption>Held-out conversational motion</caption>
+        <thead><tr><th>Method</th><th>Online</th><th>Upper FD<sub>k</sub>&nbsp;&darr;</th><th>Lower FD<sub>k</sub>&nbsp;&darr;</th><th>Sync&nbsp;&uarr;</th></tr></thead>
+        <tbody>
+          <tr><td>Recorded motion</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>3.8</td></tr>
+          <tr><td>ConvoFusion</td><td>No</td><td>18.7</td><td>22.4</td><td>&minus;0.7</td></tr>
+          <tr><td>Audio2Photoreal</td><td>No</td><td>14.0</td><td>19.7</td><td>1.2</td></tr>
+          <tr><td>MIBURI</td><td>Yes</td><td>18.1</td><td>8.1</td><td>&minus;1.9</td></tr>
+          <tr class="ours"><td>LISMO</td><td>Yes</td><td>6.0</td><td>6.5</td><td>3.0</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p class="cap">Fr&eacute;chet distance on bone-direction velocity features, geometric mean over held-out BEAT2, Embody3D, and Seamless Interaction. Sync: how closely speaking motion follows the agent's own speech, against mismatched speech. LISMO with sampled activity levels.</p>
+    </div>
+  </section>
+
+  <section id="robots">
+    <h2><span class="n">6</span>On humanoid robots</h2>
+    <p class="prose takeaway">The same motion is retargeted to three humanoids, and the activity control carries over.</p>
+    <div class="robots">
+      <figure>
+        <video src="static/videos/a2_robot.mp4" poster="static/videos/a2_robot.jpg" muted loop playsinline controls preload="none" data-demo aria-label="LISMO motion on an AgiBot A2"></video>
+        <figcaption>AgiBot A2 running LISMO's motion.</figcaption>
+      </figure>
+      <figure>
+        <a href="static/images/g1_hardware.jpg"><img src="static/images/g1_hardware.jpg" alt="Unitree G1 listening, speaking and walking" loading="lazy" /></a>
+        <figcaption>Unitree G1: listening, speaking, and, when told to walk and turn around, walking along the drawn path.</figcaption>
+      </figure>
+    </div>
+    <div class="stats prose">
+      <p><b>4.6&ndash;6.3&times;</b><span>growth in wrist speed from <i>s</i> = 0.1 to 0.9 after retargeting with GMR (G1, X2, A2 arms)</span></p>
+      <p><b>5.5&ndash;6.3&times;</b><span>after tracking on the G1 and X2, measured in simulation</span></p>
+      <p><b>5.4&times;</b><span>in the generated motion itself</span></p>
+    </div>
+  </section>
+
+  <section id="cite" class="prose">
+    <h2><span class="n">7</span>Citation</h2>
+<pre><code id="citation">@misc{yuan2026lismo,
+  title  = {Listen, Speak, and Move: Controllable Whole-Body Conversational
+            Interaction from Avatars to Humanoids},
+  author = {Yuan, David D. and Zhang, Juze and Yu, Heng and Khan, Ali Sartaz and
+            Mudigonda, Nihar and Wang, Logan and Zhao, Yue and Adeli, Ehsan},
+  year   = {2026}
+}</code></pre>
+    <p class="cap"><button type="button" class="linkbtn" id="copy" hidden>Copy BibTeX</button> <span id="copied" role="status" aria-live="polite"></span></p>
+  </section>
+</main>
+
+<footer>
+  <span>&copy; LISMO Team, Stanford University and IntBot Inc.</span>
+  <a href="#top">Back to top &uarr;</a>
+</footer>
+
+<script src="static/js/site.js"></script>
+</body>
+</html>
