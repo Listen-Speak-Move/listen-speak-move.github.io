@@ -65,6 +65,7 @@ h1 { margin: 0; font-size: clamp(40px, 6vw, 72px); line-height: 1.03; font-weigh
 .btn { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 19px; border-radius: 999px; background: var(--ink); color: #fff;
   font: 600 14.5px var(--sans); text-decoration: none; transition: transform .15s ease, background .15s ease; }
 .btn:hover { background: #2a303b; transform: translateY(-1px); }
+.btn:disabled { background: transparent; color: var(--mute); border: 1px solid var(--rule); cursor: default; transform: none; }
 .btn svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
 
 /* two-lane track */
